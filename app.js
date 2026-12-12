@@ -179,7 +179,7 @@
     save();
     render();
     const row = el.habits.querySelector(`.habit[data-id="${h.id}"]`);
-    if (row && MOTION) gsap.from(row, { y: 14, opacity: 0, duration: 0.4, ease: 'power3.out' });
+    if (row && MOTION) gsap.from(row, { y: 14, duration: 0.4, ease: 'power3.out' });
     el.input.value = '';
     updateInputState();
   }
@@ -210,7 +210,8 @@
     const doneNow = habits.filter((x) => isDone(x, todayStr())).length;
     const nowAll = total > 0 && doneNow === total;
     updateProgress(true);
-    if (now && nowAll && !allDoneToday) confetti();
+    if (now) fireTinyBurst();
+    if (now && nowAll && !allDoneToday) fireCelebration();
     allDoneToday = nowAll;
   }
 
@@ -239,32 +240,22 @@
     }
   }
 
-  // ---------- confetti ----------
-  function confetti() {
-    if (!MOTION) return;
-    const colors = ['#10b981', '#f59e0b', '#0ea5e9', '#f43f5e', '#8b5cf6', '#84cc16'];
-    for (let i = 0; i < 46; i++) {
-      const p = document.createElement('i');
-      p.className = 'confetti';
-      p.style.left = 42 + Math.random() * 16 + 'vw';
-      p.style.background = colors[i % colors.length];
-      p.style.width = 6 + Math.random() * 6 + 'px';
-      p.style.height = 10 + Math.random() * 10 + 'px';
-      p.style.transform = `rotate(${Math.random() * 360}deg)`;
-      document.body.appendChild(p);
-      gsap.fromTo(p,
-        { y: -10, opacity: 1, rotation: 0 },
-        {
-          y: window.innerHeight + 40,
-          x: (Math.random() - 0.5) * 180,
-          rotation: Math.random() * 520 - 260,
-          duration: 1.4 + Math.random() * 0.8,
-          ease: 'power1.in',
-          delay: Math.random() * 0.25,
-          onComplete: () => p.remove(),
-        }
-      );
-    }
+  // ---------- confetti (canvas physics via canvas-confetti) ----------
+  const CONFETTI_COLORS = ['#10b981', '#f59e0b', '#0ea5e9', '#f43f5e', '#8b5cf6', '#84cc16'];
+  const cfReady = typeof window.confetti === 'function';
+  function fireTinyBurst() {
+    if (!cfReady || reduce) return;
+    window.confetti({
+      particleCount: 16, spread: 60, startVelocity: 22, ticks: 100,
+      origin: { x: 0.5, y: 0.74 }, colors: CONFETTI_COLORS, scalar: 0.9,
+    });
+  }
+  function fireCelebration() {
+    if (!cfReady || reduce) return;
+    const base = { startVelocity: 36, decay: 0.92, ticks: 200, colors: CONFETTI_COLORS, scalar: 1.1 };
+    window.confetti(Object.assign({ particleCount: 120, spread: 95, origin: { x: 0.5, y: 0.6 } }, base));
+    window.confetti(Object.assign({ particleCount: 70, spread: 110, startVelocity: 42, origin: { x: 0.18, y: 0.82 } }, base));
+    window.confetti(Object.assign({ particleCount: 70, spread: 110, startVelocity: 42, origin: { x: 0.82, y: 0.82 } }, base));
   }
 
   function updateInputState() {
@@ -294,9 +285,14 @@
     });
 
     if (MOTION) {
-      gsap.from('.topbar, .progress-card, .add-area', { y: 16, opacity: 0, duration: 0.55, stagger: 0.07, ease: 'power3.out', delay: 0.08 });
-      gsap.from('.habit', { y: 12, opacity: 0, duration: 0.4, stagger: 0.05, ease: 'power3.out', delay: 0.16 });
+      gsap.from('.topbar, .progress-card, .add-area', { y: 16, duration: 0.55, stagger: 0.07, ease: 'power3.out', delay: 0.08 });
+      gsap.from('.habit', { y: 12, duration: 0.4, stagger: 0.05, ease: 'power3.out', delay: 0.16 });
     }
+    // Rows never fade to opacity 0; re-assert visibility on restore/bfcache.
+    window.addEventListener('pageshow', () => {
+      document.querySelectorAll('.topbar, .progress-card, .add-area, .habit').forEach((n) => { n.style.opacity = '1'; });
+      if (MOTION) gsap.from('.habit', { y: 10, duration: 0.35, stagger: 0.04, ease: 'power3.out' });
+    });
   }
 
   init();

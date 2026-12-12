@@ -206,6 +206,7 @@ body {
   width: 42px; height: 42px;
   border-radius: 12px;
   border: none;
+  background: #eef1f4;
   background: color-mix(in srgb, var(--c) 16%, #ffffff);
   color: var(--c);
   display: grid; place-items: center;
@@ -258,15 +259,15 @@ body {
 
 .habit-del {
   flex: none;
-  width: 36px; height: 36px;
+  width: 40px; height: 40px;
   border-radius: 10px;
-  border: none;
-  background: transparent;
-  color: #9aa1ab;
+  border: 1px solid transparent;
+  background: #f1f3f6;
+  color: #6b7280;
   display: grid; place-items: center;
   cursor: pointer;
   padding: 0;
-  transition: color 0.15s ease, background 0.15s ease;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
 }
 .habit-del:hover { color: var(--danger); background: #fdecec; }
 .habit-del:focus-visible { outline: 2px solid var(--danger); outline-offset: 1px; }
@@ -289,13 +290,6 @@ body {
 }
 
 /* confetti particles */
-.confetti {
-  position: fixed;
-  top: 0;
-  pointer-events: none;
-  z-index: 9999;
-  border-radius: 2px;
-}
 
 /* focus-visible for everything interactive */
 button:focus-visible, input:focus-visible {
