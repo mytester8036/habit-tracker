@@ -30,7 +30,6 @@
 
   // ---------- state ----------
   let habits = load();
-  let allDoneToday = false;
 
   function load() {
     try {
@@ -189,6 +188,9 @@
     if (!h) return;
     const ds = todayStr();
     const now = !isDone(h, ds);
+    const totalBefore = habits.length;
+    const doneBefore = habits.filter((x) => isDone(x, todayStr())).length;
+    const wasAll = totalBefore > 0 && doneBefore === totalBefore;
     h.history = h.history || {};
     if (now) h.history[ds] = true;
     else delete h.history[ds];
@@ -211,8 +213,7 @@
     const nowAll = total > 0 && doneNow === total;
     updateProgress(true);
     if (now) fireTinyBurst();
-    if (now && nowAll && !allDoneToday) fireCelebration();
-    allDoneToday = nowAll;
+    if (now && nowAll && !wasAll) fireCelebration();
   }
 
   function deleteHabit(id) {
